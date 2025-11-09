@@ -1,0 +1,23 @@
+tools:
+  worker:
+    info: "Runs the Temporal worker for processing workflow tasks"
+    run:
+      - tool: polytope/container
+        args:
+          image: node:18-slim
+          id: worker
+          restart:
+            policy: on-failure
+          mounts:
+            - path: /app
+              source:
+                type: host
+                path: mysterybox-backend
+          workdir: /app
+          env:
+            - {name: TEMPORAL_GRPC_ENDPOINT, value: "temporal:7233"}
+          cmd:
+            - sh
+            - -c
+            - "npm install && npm run build && node dist/worker.js"
+          create: when-missing
